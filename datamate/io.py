@@ -250,7 +250,12 @@ def _extend_h5(path: Path, val: object, retry: int = 0, max_retries: int = 50) -
             # workaround if dataset was first created as non-chunked
             # using __setitem__ and then extended using extend
             if "Only chunked datasets can be resized" in str(e):
+                # Close our handle first: _override_to_chunked deletes and recreates
+                # the file, and Windows cannot delete a file that is still open
+                # (PermissionError: [WinError 32]).
+                f.close()
                 _override_to_chunked(path, val)
+                return
             else:
                 raise e
     f.close()

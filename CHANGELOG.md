@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- `extend` on an entry first written by assignment (a non-chunked dataset) failed on Windows with
+  `PermissionError: [WinError 32]`, because the HDF5 file was deleted while still open. The handle
+  is now closed before the file is rewritten as a chunked dataset.
+- Directories created for a class defined inside a function got names containing `<locals>`, which
+  Windows rejects (`OSError: [WinError 123]`). Characters that are invalid in Windows file names are
+  now replaced with `_` in generated directory names.
+
+### Infrastructure
+- Added a Windows test job.
+
 ## [1.0.0] - 2025-01-23
 
 ### Breaking
