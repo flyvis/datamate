@@ -10,6 +10,7 @@ import datetime
 import inspect
 import itertools
 import os
+import re
 import shutil
 import warnings
 from importlib import import_module
@@ -1599,7 +1600,9 @@ def _new_directory_path(type_: type) -> Path:
     """
     # import pdb;pdb.set_trace()
     root = Path(get_root_dir())
-    type_name = _identify(type_)
+    # Characters Windows forbids in file names (e.g. "<locals>" in the qualified name
+    # of a class defined inside a function) are replaced, so the path is valid everywhere.
+    type_name = re.sub(r'[<>:"/\\|?*]', "_", _identify(type_))
     for i in itertools.count():
         dst = root / f"{type_name}_{i:04x}"
         if not dst.exists():
