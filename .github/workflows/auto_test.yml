@@ -12,12 +12,17 @@ permissions:
 
 jobs:
   test:
-    name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }}, Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        include:
+          # Windows refuses to delete open files, which Linux allows; test it explicitly
+          - os: windows-latest
+            python-version: "3.12"
 
     steps:
     - uses: actions/checkout@v3

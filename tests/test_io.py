@@ -4,7 +4,7 @@ import h5py
 import numpy as np
 import pytest
 
-from datamate.io import H5Reader, _read_h5, _write_h5
+from datamate.io import H5Reader, _extend_h5, _read_h5, _write_h5
 
 _SWMR_OPEN_ERROR = "Unable to synchronously open file (errno = 2)"
 
@@ -161,3 +161,19 @@ def test_read_h5_fallback_without_swmr(tmp_path):
         f["data"] = val
     reader = _read_h5(path, assert_swmr=False)
     np.testing.assert_array_equal(reader[:], val)
+
+
+def test_extend_h5_converts_non_chunked_dataset(tmp_path):
+    """Extending a dataset written with _write_h5 (not chunked) rewrites the file
+    as a chunked dataset. The file must be closed before it is deleted, or this
+    fails on Windows with PermissionError: [WinError 32]."""
+    path = tmp_path / "data.h5"
+    _write_h5(path, np.array([[1, 2], [3, 4]]))
+    _extend_h5(path, np.array([[5, 6]]))
+    _extend_h5(path, np.array([[7, 8]]))
+    np.testing.assert_array_equal(
+        _read_h5(path)[()], np.array([[1, 2], [3, 4], [5, 6], [7, 8]])
+    )
+    # the handle must be released: the file can be deleted right away
+    path.unlink()
+    assert not path.exists()
